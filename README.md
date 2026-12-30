@@ -1,132 +1,55 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+@@ -0,0 +1,54 @@
+# 커피 주문 시스템 실습
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## 1. 문제 상황
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+동네 카페에서 한정 수량의 신메뉴를 출시했다.
 
-## Description
+신메뉴는 총 10잔만 판매하며, 고객들은 모바일 앱을 통해 주문할 수 있다.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+신메뉴 출시 직후 많은 고객이 동시에 주문으 요청하면서 다음과 같은 문제가 발생할 수 있다.
 
-## Project setup
+- 재고가 10잔인데 11잔 이상 주문되는 문제
+- 여러 고객이 마지막 한 잔을 동시에 주문하는 문제
+- 주문은 생성됐지만 재고는 차감되지 않는 문제
+- 재고는 차감됐지만 주문 생성에 실패하는 문제
 
-```bash
-$ pnpm install
-```
+이러한 문제를 방지할 수 있는 커피 주문 시스템을 구현하라.
 
-## Compile and run the project
+## 2. 기능 요구사항
 
-```bash
-# development
-$ pnpm run start
+1. 고객은 판매 중인 커피 메뉴를 조회할 수 있다.
+2. 고객은 커피 메뉴와 수량을 지정하여 주문할 수 있다.
+3. 주문이 성공하면 해당 메뉴의 재고가 차감된다.
+4. 재고가 부족하면 주문은 실패해야 한다.
+5. 주문 내역을 조회할 수 있다.
+6. 고객은 주문을 취소할 수 있다.
+7. 주문 취소가 성공하면 차감했던 재고가 복구된다.
 
-# watch mode
-$ pnpm run start:dev
+### 3. 시스템 제약사항
 
-# production mode
-$ pnpm run start:prod
-```
+- 데이터베이스: PostgreSQL
+- 백엔드: NestJS
+- ORM: TypeORM
+- 초기 재고: 아메리카노 100잔, 라떼 50잔, 바닐라 라떼 10잔
+- 동시 요청: 최대 100개 요청
+- 주문 수량: 한 번에 1~5잔
+- 재고: 음수가 될 수 없음
+- 주문 상태: CONFIRMED, CANCELLED
 
-## Run tests
+## 4. 테스트 시나리오
 
-```bash
-# unit tests
-$ pnpm run test
+| 고객 수 | 고객별 주문 수량 | 총 요청 수량 | 기대 결과      |
+| ------- | ---------------- | ------------ | -------------- |
+| 1명     | 1잔              | 1잔          | 성공           |
+| 10명    | 각 1잔           | 10잔         | 성공           |
+| 11명    | 각 1잔           | 11잔         | 최대 10건 성공 |
+| 3명     | 각 5잔           | 15잔         | 최대 2건 성공  |
+| 100명   | 각 1잔           | 100잔        | 최대 10건 성공 |
 
-# e2e tests
-$ pnpm run test:e2e
+### 예외 상황
 
-# test coverage
-$ pnpm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ pnpm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- 한 고객이 동일한 주문을 여러 번 호출
+- 한 고객이 동일한 취소를 여러 번 호출
+- 주문 생성 도중 예외 발생
+- 주문 취소 도중 예외 발생
