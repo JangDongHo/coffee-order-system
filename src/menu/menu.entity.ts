@@ -4,4 +4,11 @@ export class Menu extends Base {
     private name: string
     private price: number
     private quantity: number
+
+    constructor(name: string, price: number, quantity: number) {
+        super();
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+    }
 }
