@@ -11,4 +11,12 @@ export class Menu extends Base {
         this.price = price;
         this.quantity = quantity;
     }
+
+    getPrice(): number {
+        return this.price;
+    }
+
+    decreaseStock(quantity: number): void {
+        this.quantity -= 1;
+    }
 }
