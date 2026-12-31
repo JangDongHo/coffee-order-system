@@ -17,6 +17,6 @@ export class Menu extends Base {
     }
 
     decreaseStock(quantity: number): void {
-        this.quantity -= 1;
+        this.quantity -= quantity;
     }
 }
