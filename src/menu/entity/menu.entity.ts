@@ -1,4 +1,4 @@
-import {Base} from "../common/base.entity.js";
+import {Base} from "../../common/base.entity.js";
 
 export class Menu extends Base {
     private name: string

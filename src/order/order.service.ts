@@ -4,7 +4,7 @@ import {CreateOrderDto} from "./dto/create-order.dto.js";
 import {Order} from "./entity/order.entity.js";
 import {GetOrderDto} from "./dto/get-order.dto.js";
 import {IOrderRepository} from "./interface/order-repository.interface.js";
-import {Menu} from "../menu/menu.entity.js";
+import {Menu} from "../menu/entity/menu.entity.js";
 
 @Injectable()
 export class OrderService implements IOrderService {
