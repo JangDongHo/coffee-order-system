@@ -13,4 +13,8 @@ export class Order extends Base {
         this.status = OrderStatus.CONFIRMED;
         this.items = [];
     }
+
+    addItem(item: OrderItem) {
+        this.items.push(item);
+    }
 }
