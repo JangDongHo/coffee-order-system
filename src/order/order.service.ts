@@ -34,6 +34,7 @@ export class OrderService implements IOrderService {
         const order: Order = new Order(dto.userId);
         const orderItem: OrderItem = new OrderItem(order.getId(), dto.menuId, menu.getPrice(), dto.quantity);
         order.addItem(orderItem);
+        this.orderRepository.save(order);
 
         menu.decreaseStock(dto.quantity);
 
